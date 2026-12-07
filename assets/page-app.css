@@ -34,7 +34,7 @@
     border-radius:1px;font-size:13px;white-space:nowrap;max-width:calc(100vw - 20px);
     box-shadow:0 12px 32px -14px color-mix(in srgb,var(--txt) 30%,transparent)}
   #mobileTip button{font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
-    background:var(--acc);color:var(--on-acc,#fff);border:none;border-radius:9px;padding:7px 14px;
+    background:var(--acc);color:var(--on-acc,#fff);border:none;border-radius:2px;padding:7px 14px;
     white-space:nowrap;flex-shrink:0}
   #mobileTip #mtClose{min-width:0;padding:0 8px;background:transparent;color:var(--dim);font-size:15px;font-weight:400}
   #mobileTip #mtCopy{min-width:0}
@@ -102,7 +102,7 @@
   button.main:hover,button.main:hover{color:var(--on-acc,#fff)}
   input,select{
     padding:9px 11px; background:var(--bg2); border:1px solid var(--line);
-    color:var(--txt); border-radius:10px; font-size:14px; font-family:inherit;
+    color:var(--txt); border-radius:2px; font-size:14px; font-family:inherit;
     width:118px; transition:border-color .15s, box-shadow .15s;
   }
   input:focus,select:focus{
@@ -123,7 +123,7 @@
   button.main:hover{background:var(--acc2); border-color:var(--acc2)}
   label.sw{display:flex; align-items:center; gap:9px; font-size:14px; cursor:pointer}
   input[type=checkbox]{width:17px; height:17px; accent-color:var(--acc)}
-  iframe{width:100%; height:600px; border:0; border-radius:16px; background:transparent; display:block}
+  iframe{width:100%; height:600px; border:0; border-radius:2px; background:transparent; display:block}
 
   /* ——— 主题选择 ——— */
   .swatches{display:flex; gap:9px; flex-wrap:wrap}
@@ -344,7 +344,7 @@
   .hint{margin:10px 0 22px; line-height:1.7}
 
   /* —— 身份元素：卡片左侧的细刻度，hover 时推进 —— */
-  a.tile,.tile,.card{ position:relative; border-radius:14px }
+  a.tile,.tile,.card{ position:relative; border-radius:0 }
   a.tile,.tile{ padding:var(--card-pad-y) var(--card-pad-x) }
   .card{ padding:var(--card-pad-y) var(--card-pad-x); margin-bottom:var(--card-gap) }
   a.tile::before{

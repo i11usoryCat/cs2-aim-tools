@@ -334,7 +334,7 @@ html[data-vn-lang="en"] article[data-lang="zh"]{ display:none; }
   }
   :where(.app-shell) nav{display:flex; gap:2px; flex-wrap:wrap}
   :where(.app-shell) nav a{
-    position:relative; padding:8px 15px; border-radius:8px;
+    position:relative; padding:8px 15px; border-radius:0;
     color:var(--dim); text-decoration:none; font-size:14px;
     transition:color .18s,background .18s;
   }
@@ -346,7 +346,7 @@ html[data-vn-lang="en"] article[data-lang="zh"]{ display:none; }
   }
   :where(.app-shell) .sp{flex:1}
   :where(.app-shell) .gear{display:flex;align-items:center;justify-content:center;width:34px;height:34px;
-    border:1px solid var(--line);border-radius:8px;color:var(--dim);margin-right:8px;
+    border:1px solid var(--line);border-radius:0;color:var(--dim);margin-right:8px;
     transition:.16s;text-decoration:none}
   :where(.app-shell) .gear svg{width:16px;height:16px}
   :where(.app-shell) .gear:hover{color:var(--acc);border-color:var(--acc)}
@@ -360,7 +360,7 @@ html[data-vn-lang="en"] article[data-lang="zh"]{ display:none; }
   :where(.app-shell) .lang span.on{background:transparent; color:var(--txt); border-bottom-color:var(--acc); box-shadow:none}
   :where(.app-shell) .home{
     color:var(--dim); text-decoration:none; font-size:13px;
-    padding:7px 13px; border:1px solid var(--line); border-radius:9px;
+    padding:7px 13px; border:1px solid var(--line); border-radius:0;
     transition:.18s;
   }
   :where(.app-shell) .home:hover{color:var(--acc); border-color:var(--acc)}

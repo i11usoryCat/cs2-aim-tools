@@ -19,7 +19,7 @@
 }
 [data-theme="light"]{
   --bg:#f4f6f9; --bg2:#e9eef4; --panel:#ffffff; --line:#dde4ed;
-  --txt:#1a2230; --dim:#52606f; --acc:#2f6feb; --acc2:#1d4ed8; --gold:#b26b00;
+  --txt:#1a2230; --dim:#52606f; --acc:#2563eb; --acc2:#1d4ed8; --gold:#b26b00;
   --on-acc:#ffffff; --dark:0;
 }
 [data-theme="jade"]{

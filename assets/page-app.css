@@ -893,3 +893,7 @@ h1,
 .garden-entry:hover{ color:var(--acc-text, var(--acc)); }
 .garden-entry .ge-ar{ transition:transform 160ms var(--ease); }
 .garden-entry:hover .ge-ar{ transform:translateX(4px); }
+/* —— WCAG 2.5.8：窄屏下把两个小按钮补到 24px 触摸目标 —— */
+@media (max-width:520px){
+  #data #rebuildBest, #data #trendSave{ min-height:24px; padding-top:5px; padding-bottom:5px; }
+}

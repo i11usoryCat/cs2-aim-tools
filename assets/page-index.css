@@ -403,3 +403,14 @@
     .foot code{ display:none }          /* 小屏优先放链接 */
   }
 
+/* —— 花园入口：比「开始」更轻的一行 —— */
+.toGarden{
+  display:inline-flex; align-items:center; gap:8px;
+  margin-top:16px; padding:2px 4px;
+  font-size:12.5px; letter-spacing:.04em; text-decoration:none;
+  color:var(--dim); border-bottom:1px solid transparent;
+  transition:color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.toGarden:hover{ color:var(--acc-text, var(--acc)); border-bottom-color:currentColor; }
+.toGarden .tg-ar{ transition:transform 160ms var(--ease); }
+.toGarden:hover .tg-ar{ transform:translateX(3px); }

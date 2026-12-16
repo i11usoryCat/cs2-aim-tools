@@ -1125,8 +1125,8 @@ function updateScenePrev(){
     $('prevDot').style.background=c.gs.tgtFill||'rgba(248,81,73,.3)';
     $('prevDot').style.borderColor=c.gs.ring||'#fff';
     const type=XG('cs2at.crossType','cross');
-    const len=Math.max(1,Math.min(40,parseInt(XG('cs2at.crossLen','1'))||1));
-    const wid=Math.max(1,Math.min(16,parseInt(XG('cs2at.crossWid','1'))||1));
+    const len=Math.max(1,Math.min(40,parseInt(XG('cs2at.crossLen','6'))||6));
+    const wid=Math.max(1,Math.min(16,parseInt(XG('cs2at.crossWid','2'))||2));
     const gap=Math.max(0,Math.min(20,parseInt(XG('cs2at.crossGap','4'))||0));
     const hasDot=XG('cs2at.crossDot','1')==='1';
     const outl=XG('cs2at.crossOutline','1')==='1';
@@ -1169,8 +1169,8 @@ function syncCrossUI(){
     $('dotParams').style.display  = type==='dot'? '' : 'none';
     $('iCrossDyn').value = XG('cs2at.crossDyn','static');
     $('iDotSize').value = XG('cs2at.dotSize','small');
-    $('iCrossLen').value=XG('cs2at.crossLen','1'); $('vCrossLen').textContent=$('iCrossLen').value;
-    $('iCrossWid').value=XG('cs2at.crossWid','1');   $('vCrossWid').textContent=$('iCrossWid').value;
+    $('iCrossLen').value=XG('cs2at.crossLen','6'); $('vCrossLen').textContent=$('iCrossLen').value;
+    $('iCrossWid').value=XG('cs2at.crossWid','2');   $('vCrossWid').textContent=$('iCrossWid').value;
     $('iCrossGap').value=XG('cs2at.crossGap','4');   $('vCrossGap').textContent=$('iCrossGap').value;
     const al=Math.max(0.2,Math.min(1,parseFloat(XG('cs2at.crossAlpha','1'))||1));
     $('iCrossAlpha').value=String(al); $('vCrossAlpha').textContent=al.toFixed(2);
@@ -1247,7 +1247,7 @@ $('iCrossEdge').addEventListener('input',()=>{
 function crossCode(){
   const cc=(XG('cs2at.crossColor','')||'').replace('#','').toUpperCase();
   const ce=(XG('cs2at.crossEdge','')||'').replace('#','').toUpperCase();
-  return 'X1|'+[XG('cs2at.crossType','cross'),XG('cs2at.crossLen','1'),XG('cs2at.crossWid','1'),XG('cs2at.crossGap','4'),
+  return 'X1|'+[XG('cs2at.crossType','cross'),XG('cs2at.crossLen','6'),XG('cs2at.crossWid','2'),XG('cs2at.crossGap','4'),
     XG('cs2at.crossDot','1'),XG('cs2at.crossOutline','1'),XG('cs2at.crossDyn','static'),XG('cs2at.dotSize','small'),XG('cs2at.dotOutline','1'),
     XG('cs2at.crossMode','scene'),cc,ce].join('|');
 }

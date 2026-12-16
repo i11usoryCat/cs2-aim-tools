@@ -520,8 +520,8 @@ function applyCrosshairSettings(){
   try{
     const g=function(k,d){ const v=localStorage.getItem(k); return v===null? d : v; };
     crossType = g('cs2at.crossType','cross');
-    crossLen  = Math.max(1, Math.min(40, parseFloat(g('cs2at.crossLen','1'))||1));
-    crossWid  = Math.max(1, Math.min(16, parseFloat(g('cs2at.crossWid','1'))||1));
+    crossLen  = Math.max(1, Math.min(40, parseFloat(g('cs2at.crossLen','6'))||6));
+    crossWid  = Math.max(1, Math.min(16, parseFloat(g('cs2at.crossWid','2'))||2));
     crossGap  = Math.max(0, Math.min(20, parseFloat(g('cs2at.crossGap','4'))||0));
     crossAlpha= Math.max(0.2, Math.min(1, parseFloat(g('cs2at.crossAlpha','1'))||1));
     crossDot  = g('cs2at.crossDot','1')==='1';
@@ -1878,6 +1878,79 @@ function drawClickTick(now){
   ctx.restore();
 }
 
+/* ===== 水波纹反馈（训练场景） =====
+   事件驱动：命中 → 从目标扩散三圈（擦边偏暖）；落空 → 准星处小涟漪；目标出现 → 一圈收拢的水纹。
+   纯粹视觉，不参与判定；按世界坐标存储，甩枪时跟着场景走。
+   注意：本机 Windows「动画效果」关闭 → prefers-reduced-motion: reduce。
+   reducedMotion 下仍保留水纹（这是局部反馈，不是大位移），只是更短、更少、无抖动。 */
+const WATER_RIPPLES=[];
+function addRipple(ty,tp,opt){
+  const o=opt||{};
+  WATER_RIPPLES.push({
+    ty:ty, tp:tp,
+    born: performance.now() + (o.delay||0),
+    dur: o.dur || 560,
+    r0: o.r0 || 0,
+    r1: o.r1 || 0,
+    lw: o.lw || 2,
+    alpha: o.alpha==null ? 0.5 : o.alpha,
+    warm: !!o.warm,
+    wob: o.wob==null ? 0.032 : o.wob,
+    wobN: o.wobN || 5,
+    phase: Math.random()*6.28
+  });
+  if(WATER_RIPPLES.length>48) WATER_RIPPLES.shift();
+}
+function _ripWorld(ty,tp){
+  const cp=Math.cos(tp);
+  if(!_pt(DIST*cp*Math.sin(ty), DIST*Math.sin(tp), DIST*cp*Math.cos(ty))) return null;
+  return {sx:_px, sy:_py};
+}
+function drawWaterRipples(now){
+  if(!WATER_RIPPLES.length) return;
+  const baseCol = SC.dark ? '255,255,255' : '17,24,39';
+  const warmCol = SC.dark ? '255,208,138' : '154,52,18';
+  for(let i=WATER_RIPPLES.length-1;i>=0;i--){
+    const w=WATER_RIPPLES[i];
+    const age=now-w.born;
+    if(age<0) continue;
+    const k=age/w.dur;
+    if(k>=1){ WATER_RIPPLES.splice(i,1); continue; }
+    const pt=_ripWorld(w.ty,w.tp);
+    if(!pt) continue;
+    // 先快后慢（水面张力），末尾收得很淡
+    const ease=1-Math.pow(1-k,2.4);
+    const r=w.r0+(w.r1-w.r0)*ease;
+    const a=w.alpha*Math.pow(1-k,1.7);
+    if(a<=0.004) continue;
+    const col=w.warm?warmCol:baseCol;
+    ctx.save();
+    ctx.globalCompositeOperation = SC.dark ? 'lighter' : 'source-over';
+    ctx.lineWidth=Math.max(0.6,(w.lw*(1-k*0.55))*(devicePixelRatio||1));
+    ctx.strokeStyle='rgba('+col+','+a.toFixed(3)+')';
+    // 一圈带轻微起伏的水纹（不是正圆）：起伏随扩散逐渐平息
+    ctx.beginPath();
+    const wobAmp=w.wob*Math.min(1,k*2.5)*(1-k*0.5);
+    for(let s=0;s<=72;s++){
+      const ang=s/72*Math.PI*2;
+      const rr=r*(1+wobAmp*Math.sin(ang*w.wobN+w.phase+k*2.2));
+      const px=pt.sx+Math.cos(ang)*rr, py=pt.sy+Math.sin(ang)*rr;
+      if(s===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.stroke();
+    // 落点的一小团柔光：只在最开始的 1/3 时长出现，像水珠落下的瞬间
+    if(k<0.34){
+      const hk=1-k/0.34;
+      const hr=Math.max(2,r*0.42+6);
+      const hg=ctx.createRadialGradient(pt.sx,pt.sy,0,pt.sx,pt.sy,hr);
+      hg.addColorStop(0,'rgba('+(w.warm?warmCol:baseCol)+','+(a*0.5*hk).toFixed(3)+')');
+      hg.addColorStop(1,'rgba('+(w.warm?warmCol:baseCol)+',0)');
+      ctx.fillStyle=hg;
+      ctx.beginPath(); ctx.arc(pt.sx,pt.sy,hr,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
 // 地面纹理：预生成的常量网格段（近→远 3 档透明度）。
 // 中远景线段用固定种子预生成「随机断裂」标记（数组第 8 位），运行时只读，避免看出网格规律。
 function _atmGrid(step,range,seg,r0,r1,r2,breakMid,breakFar){
@@ -2331,6 +2404,11 @@ function spawn(){
   if(tPitch> 12*D2R) tPitch= 12*D2R;
   if(tPitch<-12*D2R) tPitch=-12*D2R;
   alive=true; tSpawn=performance.now();
+  // 出现：一圈向内收拢的水纹（水珠落下、目标浮出）
+  if(hitFxMode!=='off'){
+    const radPx=Math.max(4, f*Math.tan(radius*D2R));
+    addRipple(tYaw, tPitch, {r0:radPx*(reducedMotion?1.6:2.4), r1:radPx*1.03, dur:reducedMotion?220:300, lw:1.4, alpha:0.24, wob:0.02, wobN:6});
+  }
 }
 
 function judge(){
@@ -2441,12 +2519,26 @@ function judge(){
     }
   }
 
+  // 水波纹：命中 → 目标处扩散；落空 → 准星处小涟漪（纯视觉，不改判定）
+  if(hitFxMode!=='off'){
+    const radPx=Math.max(4, f*Math.tan(hitRad*D2R));
+    if(hit){
+      const warm = hitQ > ATMOS.hitCenterQ;
+      addRipple(tYaw, tPitch, {r0:radPx*1.06, r1:radPx*(reducedMotion?3.2:3.9), dur:reducedMotion?420:580, lw:2.2, alpha:0.55, warm:warm});
+      addRipple(tYaw, tPitch, {r0:radPx*1.0,  r1:radPx*(reducedMotion?4.2:5.2), dur:reducedMotion?480:720, lw:1.6, alpha:0.32, delay:70, warm:warm});
+      if(!reducedMotion) addRipple(tYaw, tPitch, {r0:radPx*1.0, r1:radPx*6.6, dur:860, lw:1.1, alpha:0.18, delay:170, warm:warm});
+    } else {
+      addRipple(yaw, pitch, {r0:10, r1:reducedMotion?40:56, dur:reducedMotion?360:460, lw:1.5, alpha:0.28});
+      if(!reducedMotion) addRipple(yaw, pitch, {r0:6, r1:88, dur:620, lw:1.0, alpha:0.16, delay:90});
+    }
+  }
+
   if((endMode==='count' && trial>=TOTAL)){ finish(); return; }
   if(endMode==='time' && performance.now()>=endAt){ finish(); return; }
   nextAt = (mode==='check')? now+1200+Math.random()*500 : now+150+Math.random()*250;
 }
 
-let feedback=null, hitFx=null, hitCrossUntil=0;
+let feedback=null, hitFx=null, hitCrossUntil=0, lockFxAt=0;
 
 /* 站内链接归一化：本页可能以 /tools/aim-trainer.html 访问（同目录 → 去掉 tools/ 前缀），
    也可能是根目录其它页面引过来的 —— 两种路径都要能跳 */
@@ -3062,12 +3154,18 @@ let hadLock=false, lockFails=0;
 document.addEventListener('pointerlockchange', function(){
   if(document.pointerLockElement){
     hadLock=true; lockFails=0; lockFree=false;   // 真锁上了 → 恢复正常模式
+    // 锁定光标：准星从 1.16 收拢到 1，同时中心荡开一圈水纹
+    lockFxAt=performance.now();
+    addRipple(yaw, pitch, {r0:16, r1:reducedMotion?70:120, dur:reducedMotion?320:460, lw:1.8, alpha:0.30});
     if(waiting && !running) beginCountdownOrSession();   // 锁定成功 → 倒计时 → 首球
     return;
   }
   if(running && !paused && hadLock) pause();   // 只有"本来锁着、后来丢了"才暂停
 });
 document.addEventListener('fullscreenchange', function(){
+  if(document.fullscreenElement){
+    addRipple(yaw, pitch, {r0:20, r1:reducedMotion?90:180, dur:reducedMotion?360:560, lw:1.6, alpha:0.22});   // 进全屏：一圈水纹
+  }
   if(document.fullscreenElement && running && !paused && !document.pointerLockElement && device==='mouse') setTimeout(doLock, 120);
   if(!document.fullscreenElement && waiting && !running){
     // 等待锁定时按 Esc → 回到开始界面
@@ -3387,9 +3485,10 @@ function drawFrame(now){
     const tw=DIST*cp*Math.sin(tYaw), th=DIST*Math.sin(tPitch), td=DIST*cp*Math.cos(tYaw);
     const p=project(tw,th,td);
     if(p){
-      const spawnP=reducedMotion?1:Math.min(1,(now-tSpawn)/160);
+      const spawnP=Math.min(1,(now-tSpawn)/160);
       const spawnEase=spawnP>=1?1:(1-Math.pow(1-spawnP,3));
-      const spawnScale=reducedMotion?1:(0.6+0.4*spawnEase);
+      // reduced-motion 下不做 0.6 的大缩放，只留 0.93→1 的轻微浮现
+      const spawnScale=reducedMotion?(0.93+0.07*spawnEase):(0.6+0.4*spawnEase);
       const rad=Math.max(4, f*Math.tan(radius*D2R))*spawnScale;
       // 分轴定位：1.5px 贴边深色描边（不要大面积背景压暗）
       if(mode==='axis'){
@@ -3466,6 +3565,14 @@ function drawFrame(now){
       : (SC.dark? 'rgba(255,255,255,.95)' : 'rgba(17,24,39,.95)');
   }
   ctx.save();
+  // 锁定光标入场：锁定后 240ms 内从 1.16 收拢到 1（局部反馈，reduced-motion 下也保留）
+  if(lockFxAt){
+    const lockAge=now-lockFxAt;
+    if(lockAge>=0 && lockAge<240){
+      const lockK=1+0.16*(1-lockAge/240);
+      ctx.translate(cx,cy); ctx.scale(lockK,lockK); ctx.translate(-cx,-cy);
+    }
+  }
   ctx.globalAlpha=crossAlpha;
   if(crossType==='dot'){
     // 圆点准星：只有大小与边框
@@ -3501,6 +3608,15 @@ function drawFrame(now){
       ctx.fillRect(cx-sPx/2, cy-sPx/2, sPx, sPx);
     }
   }
+  // 锁定光标的外圈细环：随移动速度微微张开（只在准星可见时）——暗场景里更容易被眼睛抓住
+  if(crossAlpha>0.3){
+    const hr=(crossType==='dot' ? 13 : (crossGap+crossLen+9))*devicePixelRatio + dynF*7*devicePixelRatio;
+    ctx.beginPath(); ctx.arc(cx,cy,hr,0,Math.PI*2);
+    ctx.strokeStyle=crossC;
+    ctx.globalAlpha=Math.min(1, 0.18+0.20*dynF);
+    ctx.lineWidth=1*devicePixelRatio; ctx.stroke();
+    ctx.globalAlpha=crossAlpha;
+  }
   ctx.restore();
 
   // 旧命中特效：闪光 / 碎裂（仅回滚模式保留；默认路径用精度编码反馈）
@@ -3535,6 +3651,7 @@ function drawFrame(now){
   // 命中反馈（精度编码）：先画目标残影保住轮廓，再叠光晕，最后点自己打中的位置
   if(ARENA_DECOR){ drawHitFeedback(now); }
   else { drawHitGhost(now); drawHitBurst(now); drawClickTick(now); }
+  drawWaterRipples(now);
 
   if(feedback && now<feedback.until){
     ctx.textAlign='center';

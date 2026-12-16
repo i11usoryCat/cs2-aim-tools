@@ -13,7 +13,7 @@ var EN = {
     '分毫 · 灵敏度标定 · 甩枪训练 · 四周计划':'Vernier · calibration · drills · four-week plan',
     '灵敏度标定 · 甩枪训练 · 四周计划':'Calibration · drills · four-week plan','浏览器里的灵敏度标定与甩枪训练。':'Sensitivity calibration and flick training in the browser.','浏览器端 · 无需安装 · 不读取游戏数据':'Browser based · no install · reads no game data',
     '标定 → 计划 → 每天十五分钟':'Calibrate → plan → fifteen minutes a day',
-    'by':'by','开始':'START','建议使用 Chrome 或 Edge':'Chrome or Edge recommended',
+    'by':'by','开始':'START','建议使用 Chrome 或 Edge':'Chrome or Edge recommended','或者，去花园坐一会儿':'Or sit in the garden for a while',
     '软件清单':'TOOLS',
     '灵敏度标定 · 过冲法':'Calibrator · overshoot',
     '测出你每次甩动偏多少，反推应该填的 sensitivity。':'Measures how far each flick lands from the target and derives the sensitivity to use.',

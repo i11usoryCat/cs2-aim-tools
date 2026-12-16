@@ -91,7 +91,9 @@
     var line = cssVar('--line', cssVar('--rule-d', 'rgba(0,0,0,.2)'));
 
     // ① 首选：View Transition 圆形揭示（边擦除边翻译）
-    if (!window.__noVT && document.startViewTransition && !REDUCE) {
+    //    注意：语言切换是「文字的揭示」，不是位移/缩放，即使系统开了减少动态也保留——
+    //    只是把时长压到 560ms、不再画装饰细环。否则用户只看到一圈水波纹、文字瞬切。
+    if (!window.__noVT && document.startViewTransition) {
       try {
         injectBaseCss();
         var vt = document.startViewTransition(function () {
@@ -105,7 +107,7 @@
             );
             anim.finished.then(function () { try { anim.cancel(); } catch (e) {} }).catch(function () {});
           } catch (e) {}
-          edgeRings(x, y, rMax, DUR, acc, line);
+          if (!REDUCE) edgeRings(x, y, rMax, DUR, acc, line);
         }).catch(function () {});
         vt.finished.catch(function () {});
         return;
@@ -114,7 +116,7 @@
     fallbackRun(x, y, rMax, DUR, acc, line, swap);
   }
 
-  window.LangRipple = { run: run, version: '4-vt', lastRun: 0, mode: 'view-transition' };
+  window.LangRipple = { run: run, version: '5-vt-reduce-ok', lastRun: 0, mode: 'view-transition' };
   var _orig = run;
   window.LangRipple.run = function (p, s) { window.LangRipple.lastRun = Date.now(); return _orig(p, s); };
 })();
